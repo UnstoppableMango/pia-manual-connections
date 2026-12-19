@@ -6,8 +6,6 @@ index bff0d00..7fb2c99 100755
  " > ${PIA_CONF_PATH} || exit 1
  echo -e "${green}OK!${nc}"
  
-+# gluetun's PIA port forwarding needs the server's hostname as SERVER_NAMES,
-+# which the config above does not carry.
 +echo "$WG_HOSTNAME" > "$(dirname "$PIA_CONF_PATH")/hostname" || exit 1
 +
  
