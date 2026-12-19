@@ -41,19 +41,21 @@ var _ = Describe("Docker Manual Connections", func() {
 
 	It("should write the server hostname beside the WireGuard config", func(ctx context.Context) {
 		bin, out := GinkgoT().TempDir(), GinkgoT().TempDir()
-		fakeCurl := "#!/bin/sh\necho '{\"status\":\"OK\",\"peer_ip\":\"10.0.0.2\",\"server_key\":\"key\",\"server_port\":1337}'\n"
+		fakeCurl := `#!/bin/sh
+echo '{"status":"OK","peer_ip":"10.0.0.2","server_key":"key","server_port":1337}'
+`
 		Expect(os.WriteFile(filepath.Join(bin, "curl"), []byte(fakeCurl), 0o755)).To(Succeed())
 
 		cmd := exec.CommandContext(ctx, "docker", "run", "--rm",
 			"--volume", bin+":/fake:ro",
 			"--volume", out+":/vpn",
-			"--env", "PATH=/fake:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+			"--entrypoint", "bash",
 			"--env", "PIA_TOKEN=token",
 			"--env", "PIA_CONNECT=false",
 			"--env", "PIA_CONF_PATH=/vpn/wg0.conf",
 			"--env", "WG_SERVER_IP=192.0.2.1",
 			"--env", "WG_HOSTNAME=toronto401",
-			image, "./connect_to_wireguard_with_token.sh",
+			image, "-c", "PATH=/fake:$PATH ./connect_to_wireguard_with_token.sh",
 		)
 
 		ses, err := gexec.Start(cmd, GinkgoWriter, GinkgoWriter)
