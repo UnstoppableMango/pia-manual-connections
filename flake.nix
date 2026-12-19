@@ -42,7 +42,7 @@
       perSystem =
         { pkgs, system, ... }:
         let
-          version = "0.2.2";
+          version = "0.3.0";
 
           piaManualConnections = pkgs.callPackage ./nix { inherit version; };
           ctr = pkgs.callPackage ./nix/container.nix { inherit version piaManualConnections; };

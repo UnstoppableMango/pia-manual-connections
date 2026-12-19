@@ -26,6 +26,7 @@ At the time of writing, these:
 
 - [Stop the scripts from printing PIA_TOKEN](./patches/001-echo-token.patch)
 - [Allow passing arguments to wireguard](./patches/002-wireguard-script-args.patch)
+- [Write the WireGuard server's hostname to `hostname` beside `PIA_CONF_PATH`](./patches/003-write-hostname.patch), for gluetun's `SERVER_NAMES`
 
 ### Why not contribute upstream?
 
