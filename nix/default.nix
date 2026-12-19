@@ -41,6 +41,7 @@ stdenvNoCC.mkDerivation {
   patches = [
     ../patches/001-echo-token.patch
     ../patches/002-wireguard-script-args.patch
+    ../patches/003-write-hostname.patch
   ];
 
   installPhase = ''

@@ -1,0 +1,13 @@
+diff --git a/connect_to_wireguard_with_token.sh b/connect_to_wireguard_with_token.sh
+index bff0d00..a07e234 100755
+--- a/connect_to_wireguard_with_token.sh
++++ b/connect_to_wireguard_with_token.sh
+@@ -164,6 +164,8 @@ Endpoint = ${WG_SERVER_IP}:$(echo "$wireguard_json" | jq -r '.server_port')
+ " > ${PIA_CONF_PATH} || exit 1
+ echo -e "${green}OK!${nc}"
+ 
++echo "$WG_HOSTNAME" > "$(dirname "$PIA_CONF_PATH")/hostname" || exit 1
++
+ 
+ if [[ $PIA_CONNECT == "true" ]]; then
+   # Start the WireGuard interface.

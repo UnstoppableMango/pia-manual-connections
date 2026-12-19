@@ -26,6 +26,7 @@ At the time of writing, these:
 
 - [Stop the scripts from printing PIA_TOKEN](./patches/001-echo-token.patch)
 - [Allow passing arguments to wireguard](./patches/002-wireguard-script-args.patch)
+- [Write the WireGuard hostname beside the config](./patches/003-write-hostname.patch)
 
 ### Why not contribute upstream?
 

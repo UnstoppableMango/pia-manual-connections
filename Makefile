@@ -36,7 +36,7 @@ bin/stream-image.sh: $(wildcard nix/*) $(wildcard patches/*.patch) flake.nix ent
 go.sum: go.mod ${GO_SRC}
 	$(GO) mod tidy
 
-.make/docker-build: Dockerfile .dockerignore entrypoint.sh
+.make/docker-build: Dockerfile .dockerignore entrypoint.sh $(wildcard patches/*.patch)
 	$(DOCKER) build -f $< . -t ${IMG}
 	@touch $@
 
