@@ -26,6 +26,9 @@ check:
 update:
 	nix flake update
 
+tag:
+	./hack/tag.sh
+
 .PHONY: result
 result:
 	nix build
