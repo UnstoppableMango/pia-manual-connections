@@ -1,0 +1,83 @@
+diff --git a/get_region.sh b/get_region.sh
+index ff1688b..4c68fb9 100755
+--- a/get_region.sh
++++ b/get_region.sh
+@@ -222,7 +222,7 @@ if [[ -z $PIA_TOKEN ]]; then
+     echo -e "$ PIA_USER=p0123456 PIA_PASS=xxx ./get_region.sh${nc}"
+     exit 0
+   fi
+-  ./get_token.sh
++  ./get_token.sh || exit 1
+   PIA_TOKEN=$( awk 'NR == 1' /opt/piavpn-manual/token )
+   export PIA_TOKEN
+   rm -f /opt/piavpn-manual/token
+@@ -242,8 +242,9 @@ if [[ $VPN_PROTOCOL == "wireguard" ]]; then
+   echo
+   PIA_PF=$PIA_PF PIA_TOKEN=$PIA_TOKEN WG_SERVER_IP=$bestServer_WG_IP \
+     WG_HOSTNAME=$bestServer_WG_hostname ./connect_to_wireguard_with_token.sh
++  status=$?
+   rm -f /opt/piavpn-manual/latencyList
+-  exit 0
++  exit $status
+ fi
+ 
+ # Connect with OpenVPN and clear authentication token file and latencyList
+@@ -268,6 +269,7 @@ if [[ $VPN_PROTOCOL == openvpn* ]]; then
+     OVPN_HOSTNAME=$serverHostname \
+     CONNECTION_SETTINGS=$VPN_PROTOCOL \
+     ./connect_to_openvpn_with_token.sh
++  status=$?
+   rm -f /opt/piavpn-manual/latencyList
+-  exit 0
++  exit $status
+ fi
+diff --git a/get_token.sh b/get_token.sh
+index 01185ae..f043479 100755
+--- a/get_token.sh
++++ b/get_token.sh
+@@ -74,17 +74,18 @@ generateTokenResponse=$(curl -s --location --request POST \
+   --form "username=$PIA_USER" \
+   --form "password=$PIA_PASS" )
+ 
+-if [ "$(echo "$generateTokenResponse" | jq -r '.token')" == "" ]; then
++token=$(echo "$generateTokenResponse" | jq -r '.token // empty' 2>/dev/null)
++if [[ -z $token ]]; then
+   echo
+   echo
+   echo -e "${red}Could not authenticate with the login credentials provided!${nc}"
++  echo "$generateTokenResponse"
+   echo
+-  exit
++  exit 1
+ fi
+ 
+ echo -e "${green}OK!"
+ echo
+-token=$(echo "$generateTokenResponse" | jq -r '.token')
+ tokenExpiration=$(timeout_timestamp)
+ tokenLocation=/opt/piavpn-manual/token
+ echo -e "PIA_TOKEN=***${nc}"
+diff --git a/run_setup.sh b/run_setup.sh
+index 6e23be8..61ae4e7 100755
+--- a/run_setup.sh
++++ b/run_setup.sh
+@@ -476,8 +476,9 @@ elif [[ $VPN_PROTOCOL == wireguard ]]; then
+   PIA_PF=$PIA_PF PIA_CONNECT=$PIA_CONNECT PIA_TOKEN=$PIA_TOKEN DIP_TOKEN=$DIP_TOKEN \
+     PIA_CONF_PATH=$PIA_CONF_PATH WG_SERVER_IP=$dipAddress WG_HOSTNAME=$dipHostname \
+     ./connect_to_wireguard_with_token.sh
++  status=$?
+   rm -f /opt/piavpn-manual/latencyList
+-  exit 0
++  exit $status
+ elif [[ $VPN_PROTOCOL == openvpn* ]]; then
+   echo
+   echo "The dedicated IP connection will be started with"
+@@ -494,6 +495,7 @@ elif [[ $VPN_PROTOCOL == openvpn* ]]; then
+     OVPN_HOSTNAME=$dipHostname \
+     CONNECTION_SETTINGS=$VPN_PROTOCOL \
+     ./connect_to_openvpn_with_token.sh
++  status=$?
+   rm -f /opt/piavpn-manual/latencyList
+-  exit 0
++  exit $status
+ fi
